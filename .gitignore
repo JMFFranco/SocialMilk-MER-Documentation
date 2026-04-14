@@ -1,0 +1,6 @@
+# Ignorar capturas de pantalla y diagramas en formato imagen
+*.png
+
+# Ignorar archivos temporales o de sistema
+.DS_Store
+Thumbs.db
