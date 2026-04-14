@@ -1,6 +1,3 @@
-<<<<<<< HEAD
-# SocialMilk-MER-Documentation
-=======
 # SocialMilk-MER-Documentation
 
 Este repositorio contiene la documentación técnica del modelo de datos para **SocialMilk**, un sistema integral de gestión ganadera con capacidades sociales y de inteligencia artificial.
@@ -32,7 +29,3 @@ El sistema está organizado en 7 módulos funcionales:
 1.  Clona este repositorio.
 2.  Asegúrate de tener los archivos `Diccionario_de_datos_SocialMilk.html` y `Diagrama_MER_SocialMilk_V2.svg` en la misma carpeta.
 3.  Abre el archivo `.html` en tu navegador.
-
----
-*Documentación generada para SocialMilk.*
->>>>>>> f20c054 (Primer commit)
