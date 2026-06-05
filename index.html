@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -93,8 +94,15 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     /* Contenedor del diagrama SVG */
@@ -277,13 +285,26 @@
       font-weight: 500;
     }
 
-    .b-pk { background: var(--badge-pk-bg); color: var(--badge-pk-text); }
-    .b-fk { background: var(--badge-fk-bg); color: var(--badge-fk-text); }
-    .b-type { background: var(--badge-type-bg); color: var(--text-secondary); font-family: var(--font-mono); }
+    .b-pk {
+      background: var(--badge-pk-bg);
+      color: var(--badge-pk-text);
+    }
+
+    .b-fk {
+      background: var(--badge-fk-bg);
+      color: var(--badge-fk-text);
+    }
+
+    .b-type {
+      background: var(--badge-type-bg);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
 
     .rels-list {
       list-style: none;
     }
+
     .rels-list li {
       font-size: 0.75rem;
       padding: 0.5rem 0;
@@ -291,6 +312,7 @@
       display: flex;
       gap: 0.5rem;
     }
+
     .rel-arrow {
       font-family: var(--font-mono);
       color: var(--accent-primary);
@@ -300,438 +322,473 @@
     }
   </style>
 </head>
+
 <body>
-<div class="dd-wrap">
-  <!-- Pestañas -->
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="diccionario">📖 Diccionario de datos</button>
-    <button class="tab-btn" data-tab="diagrama">📐 Diagrama MER</button>
-  </div>
-
-  <!-- Contenido: Diccionario -->
-  <div id="tab-diccionario" class="tab-content active">
-    <div class="dd-header">
-      <div class="dd-title">Diccionario de datos</div>
-      <div class="dd-sub">Haz clic en una tabla para ver sus campos, tipos de dato y relaciones</div>
+  <div class="dd-wrap">
+    <!-- Pestañas -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="diccionario">📖 Diccionario de datos</button>
+      <button class="tab-btn" data-tab="diagrama">📐 Diagrama MER</button>
     </div>
-    <div class="filter-bar" id="filters"></div>
-    <div class="table-grid" id="grid"></div>
-  </div>
 
-  <!-- Contenido: Diagrama MER -->
-  <div id="tab-diagrama" class="tab-content">
-    <div class="dd-header">
-      <div class="dd-title">📐 Diagrama MER</div>
-      <div class="dd-sub">Modelo Entidad-Relación del sistema ganadero</div>
+    <!-- Contenido: Diccionario -->
+    <div id="tab-diccionario" class="tab-content active">
+      <div class="dd-header">
+        <div class="dd-title">Diccionario de datos</div>
+        <div class="dd-sub">Haz clic en una tabla para ver sus campos, tipos de dato y relaciones</div>
+      </div>
+      <div class="filter-bar" id="filters"></div>
+      <div class="table-grid" id="grid"></div>
     </div>
-    <div class="diagram-container">
-      <!-- Carga el archivo SVG (cámbialo si se llama distinto) -->
-      <object type="image/svg+xml" data="Diagrama_MER_SocialMilk_V2.svg" width="100%" height="100%">
-        Tu navegador no soporta la visualización de SVG. 
-        <a href="Diagrama_MER_SocialMilk_V2.svg">Descargar diagrama</a>
-      </object>
+
+    <!-- Contenido: Diagrama MER -->
+    <!-- Contenido: Diagrama MER -->
+    <div id="tab-diagrama" class="tab-content">
+      <div class="dd-header">
+        <div class="dd-title">📐 Diagrama MER</div>
+        <div class="dd-sub">Modelo Entidad-Relación del sistema ganadero</div>
+      </div>
+      <div class="diagram-container">
+        <!-- Carga el archivo PNG -->
+        <img src="SocialMilk_dbo.png" alt="Diagrama MER SocialMilk" width="100%" height="100%">
+        <p>
+          <a href="SocialMilk_dbo.png" download>Descargar diagrama</a>
+        </p>
+      </div>
     </div>
-  </div>
-</div>
 
-<script>
-  // ========== DATOS DEL DICCIONARIO (los mismos que proporcionaste) ==========
-  const modules = {
-    USERS: { label: "Usuarios", icon: "👤", color: "purple" },
-    LIVESTOCK: { label: "Ganadería", icon: "🐄", color: "teal" },
-    SOCIAL: { label: "Social", icon: "📱", color: "blue" },
-    AI: { label: "IA", icon: "🤖", color: "coral" },
-    SUPPLIES: { label: "Insumos", icon: "📦", color: "amber" },
-    HEALTH: { label: "Sanidad", icon: "🏥", color: "green" },
-    AUDIT: { label: "Auditoría", icon: "🔐", color: "gray" }
-  };
 
-  const tables = [
-    {
-      name: "USERS", module: "USERS",
-      desc: "Tabla de autenticación. Almacena las credenciales base de cada usuario del sistema (correo, teléfono y proveedor de autenticación). Es el punto de entrada al sistema y tiene una relación uno a uno con PROFILES.",
-      fields: [
-        { name: "user_id", type: "uuid", key: "PK", desc: "Identificador único del usuario" },
-        { name: "user_email", type: "string", key: "", desc: "Correo electrónico del usuario" },
-        { name: "user_phone", type: "string", key: "", desc: "Número de teléfono del usuario" },
-        { name: "auth_provider", type: "string", key: "", desc: "Proveedor de autenticación (email, google, etc.)" },
-        { name: "created_at", type: "timestamp", key: "", desc: "Fecha y hora de creación del registro" }
-      ],
-      rels: [{ dir: "1:1", table: "PROFILES", note: "Cada usuario tiene un único perfil" }]
-    },
-    {
-      name: "PROFILES", module: "USERS",
-      desc: "Perfil público y operacional del usuario. Extiende USERS con datos como nombre, ubicación y rol dentro del sistema (ganadero, veterinario, etc.). Es la entidad central del dominio: dueña de animales, producciones, publicaciones e inventarios.",
-      fields: [
-        { name: "profile_id", type: "uuid", key: "PK", desc: "Identificador único del perfil" },
-        { name: "user_id", type: "uuid", key: "FK", desc: "Referencia al usuario dueño del perfil" },
-        { name: "full_name", type: "string", key: "", desc: "Nombre completo del usuario" },
-        { name: "location_name", type: "string", key: "", desc: "Nombre de la ubicación o finca" },
-        { name: "user_role", type: "string", key: "", desc: "Rol del usuario en el sistema" },
-        { name: "created_at", type: "timestamp", key: "", desc: "Fecha de creación" },
-        { name: "updated_at", type: "timestamp", key: "", desc: "Última actualización" },
-        { name: "deleted_at", type: "timestamp", key: "", desc: "Borrado lógico (soft delete)" }
-      ],
-      rels: [
-        { dir: "FK←", table: "USERS", note: "Pertenece a un usuario" },
-        { dir: "1:N→", table: "ANIMALS", note: "Posee animales" },
-        { dir: "1:N→", table: "PRODUCTION", note: "Genera registros de producción" },
-        { dir: "1:N→", table: "SALES", note: "Realiza ventas" },
-        { dir: "1:N→", table: "POSTS", note: "Crea publicaciones" },
-        { dir: "1:N→", table: "SUPPLY_INVENTORY", note: "Gestiona inventario de insumos" }
-      ]
-    },
-    {
-      name: "ANIMALS", module: "LIVESTOCK",
-      desc: "Registro maestro de animales. Cada fila representa un animal del hato con su tipo, raza, especie, estado productivo y estado vital. Se relaciona con producciones de leche, registros de salud y eventos sanitarios.",
-      fields: [
-        { name: "animal_id", type: "uuid", key: "PK", desc: "Identificador único del animal" },
-        { name: "owner_id", type: "uuid", key: "FK", desc: "Perfil propietario del animal" },
-        { name: "animal_type", type: "string", key: "", desc: "Tipo (bovino, caprino, etc.)" },
-        { name: "animal_breed", type: "string", key: "", desc: "Raza del animal" },
-        { name: "animal_species", type: "string", key: "", desc: "Especie biológica" },
-        { name: "production_status", type: "string", key: "", desc: "Estado productivo (en ordeño, seca, etc.)" },
-        { name: "birth_date", type: "date", key: "", desc: "Fecha de nacimiento" },
-        { name: "animal_status", type: "string", key: "", desc: "Estado vital (activo, vendido, muerto)" },
-        { name: "created_at", type: "timestamp", key: "", desc: "Fecha de creación" },
-        { name: "updated_at", type: "timestamp", key: "", desc: "Última actualización" },
-        { name: "deleted_at", type: "timestamp", key: "", desc: "Borrado lógico" }
-      ],
-      rels: [
-        { dir: "FK←", table: "PROFILES", note: "Pertenece a un perfil/propietario" },
-        { dir: "1:N→", table: "PRODUCTION", note: "Tiene registros de producción" },
-        { dir: "1:N→", table: "HEALTH_RECORDS", note: "Tiene historial de salud" },
-        { dir: "1:N→", table: "HEALTH_EVENTS", note: "Tiene eventos sanitarios programados" }
-      ]
-    },
-    {
-      name: "PRODUCTION", module: "LIVESTOCK",
-      desc: "Registros de producción de leche. Cada fila es una entrada de ordeño con el volumen producido, el turno (mañana/tarde) y notas del productor. Permite trazabilidad por animal y por propietario. Al crearse genera movimientos en INVENTORY_MOVEMENTS.",
-      fields: [
-        { name: "production_id", type: "uuid", key: "PK", desc: "Identificador del registro de producción" },
-        { name: "producer_id", type: "uuid", key: "FK", desc: "Perfil que registra la producción" },
-        { name: "animal_id", type: "uuid", key: "FK", desc: "Animal que produjo la leche" },
-        { name: "production_date", type: "date", key: "", desc: "Fecha de la producción" },
-        { name: "milk_volume_liters", type: "numeric", key: "", desc: "Volumen en litros producidos" },
-        { name: "production_notes", type: "text", key: "", desc: "Notas adicionales del ordeño" },
-        { name: "production_shift", type: "string", key: "", desc: "Turno del ordeño (mañana, tarde)" },
-        { name: "created_at", type: "timestamp", key: "", desc: "Fecha de creación" },
-        { name: "updated_at", type: "timestamp", key: "", desc: "Última actualización" },
-        { name: "deleted_at", type: "timestamp", key: "", desc: "Borrado lógico" }
-      ],
-      rels: [
-        { dir: "FK←", table: "PROFILES", note: "Registrado por un productor" },
-        { dir: "FK←", table: "ANIMALS", note: "Asociado a un animal" },
-        { dir: "1:N→", table: "INVENTORY_MOVEMENTS", note: "Genera entradas al inventario de leche" }
-      ]
-    },
-    {
-      name: "SALES", module: "LIVESTOCK",
-      desc: "Registro de ventas de leche. Almacena la fecha, volumen total vendido, monto recibido y nombre del comprador. Cada venta genera movimientos de salida en INVENTORY_MOVEMENTS para mantener el balance de inventario.",
-      fields: [
-        { name: "sale_id", type: "uuid", key: "PK", desc: "Identificador único de la venta" },
-        { name: "seller_id", type: "uuid", key: "FK", desc: "Perfil del vendedor" },
-        { name: "sale_date", type: "date", key: "", desc: "Fecha de la venta" },
-        { name: "total_milk_liters", type: "numeric", key: "", desc: "Total de litros vendidos" },
-        { name: "total_sale_amount", type: "numeric", key: "", desc: "Monto total de la venta" },
-        { name: "buyer_name", type: "string", key: "", desc: "Nombre del comprador" },
-        { name: "created_at", type: "timestamp", key: "", desc: "Fecha de creación" },
-        { name: "updated_at", type: "timestamp", key: "", desc: "Última actualización" },
-        { name: "deleted_at", type: "timestamp", key: "", desc: "Borrado lógico" }
-      ],
-      rels: [
-        { dir: "FK←", table: "PROFILES", note: "Pertenece a un vendedor" },
-        { dir: "1:N→", table: "INVENTORY_MOVEMENTS", note: "Genera salidas del inventario de leche" }
-      ]
-    },
-    {
-      name: "INVENTORY_MOVEMENTS", module: "LIVESTOCK",
-      desc: "Bitácora de movimientos del inventario de leche. Cada fila es una entrada o salida de litros ligada a un evento origen: una producción (entrada) o una venta (salida). El campo reference_record_id apunta al registro fuente (UUID de PRODUCTION o SALES).",
-      fields: [
-        { name: "inventory_movement_id", type: "uuid", key: "PK", desc: "Identificador del movimiento" },
-        { name: "owner_id", type: "uuid", key: "FK", desc: "Perfil propietario del inventario" },
-        { name: "movement_type", type: "string", key: "", desc: "Tipo de movimiento (entrada, salida)" },
-        { name: "reference_record_id", type: "uuid", key: "", desc: "ID del registro origen (producción o venta)" },
-        { name: "milk_volume_liters", type: "numeric", key: "", desc: "Volumen de litros involucrados" },
-        { name: "movement_date", type: "date", key: "", desc: "Fecha del movimiento" },
-        { name: "created_at", type: "timestamp", key: "", desc: "Fecha de creación" },
-        { name: "updated_at", type: "timestamp", key: "", desc: "Última actualización" },
-        { name: "deleted_at", type: "timestamp", key: "", desc: "Borrado lógico" }
-      ],
-      rels: [
-        { dir: "FK←", table: "PRODUCTION", note: "Una producción puede originar movimientos" },
-        { dir: "FK←", table: "SALES", note: "Una venta puede originar movimientos" }
-      ]
-    },
-    {
-      name: "POSTS", module: "SOCIAL",
-      desc: "Publicaciones del feed social. Cada post pertenece a un perfil y puede tener texto, medios adjuntos (POST_MEDIA), comentarios y likes. Soporta borrado lógico para mantener la integridad referencial con comentarios y likes existentes.",
-      fields: [
-        { name: "post_id", type: "uuid", key: "PK", desc: "Identificador único de la publicación" },
-        { name: "author_id", type: "uuid", key: "FK", desc: "Perfil autor del post" },
-        { name: "post_content", type: "text", key: "", desc: "Contenido textual de la publicación" },
-        { name: "created_at", type: "timestamp", key: "", desc: "Fecha de creación" },
-        { name: "updated_at", type: "timestamp", key: "", desc: "Última edición" },
-        { name: "deleted_at", type: "timestamp", key: "", desc: "Borrado lógico" }
-      ],
-      rels: [
-        { dir: "FK←", table: "PROFILES", note: "Creado por un perfil" },
-        { dir: "1:N→", table: "COMMENTS", note: "Tiene comentarios" },
-        { dir: "1:N→", table: "LIKES", note: "Tiene likes" },
-        { dir: "1:N→", table: "POST_MEDIA", note: "Contiene archivos multimedia" }
-      ]
-    },
-    {
-      name: "POST_MEDIA", module: "SOCIAL",
-      desc: "Archivos multimedia adjuntos a un post (imágenes, videos). Almacena la URL del recurso y su tipo. No tiene updated_at ya que los medios no se editan, solo se eliminan.",
-      fields: [
-        { name: "media_id", type: "uuid", key: "PK", desc: "Identificador del archivo multimedia" },
-        { name: "post_id", type: "uuid", key: "FK", desc: "Post al que pertenece el archivo" },
-        { name: "media_url", type: "text", key: "", desc: "URL del archivo en almacenamiento" },
-        { name: "media_type", type: "string", key: "", desc: "Tipo de medio (image, video, etc.)" },
-        { name: "created_at", type: "timestamp", key: "", desc: "Fecha de subida" },
-        { name: "deleted_at", type: "timestamp", key: "", desc: "Borrado lógico" }
-      ],
-      rels: [{ dir: "FK←", table: "POSTS", note: "Pertenece a una publicación" }]
-    },
-    {
-      name: "COMMENTS", module: "SOCIAL",
-      desc: "Comentarios en publicaciones. Cada comentario está asociado a un post y a un perfil autor. Soporta edición (updated_at) y borrado lógico. No modela respuestas anidadas en esta versión.",
-      fields: [
-        { name: "comment_id", type: "uuid", key: "PK", desc: "Identificador único del comentario" },
-        { name: "post_id", type: "uuid", key: "FK", desc: "Post al que pertenece el comentario" },
-        { name: "author_id", type: "uuid", key: "FK", desc: "Perfil autor del comentario" },
-        { name: "comment_content", type: "text", key: "", desc: "Contenido del comentario" },
-        { name: "created_at", type: "timestamp", key: "", desc: "Fecha de creación" },
-        { name: "updated_at", type: "timestamp", key: "", desc: "Última edición" },
-        { name: "deleted_at", type: "timestamp", key: "", desc: "Borrado lógico" }
-      ],
-      rels: [
-        { dir: "FK←", table: "POSTS", note: "Pertenece a una publicación" },
-        { dir: "FK←", table: "PROFILES", note: "Escrito por un perfil" }
-      ]
-    },
-    {
-      name: "LIKES", module: "SOCIAL",
-      desc: "Reacciones (likes) de perfiles a publicaciones. Tabla simple de asociación muchos a muchos entre PROFILES y POSTS. No tiene borrado lógico; un unlike borra el registro directamente.",
-      fields: [
-        { name: "like_id", type: "uuid", key: "PK", desc: "Identificador del like" },
-        { name: "post_id", type: "uuid", key: "FK", desc: "Post que recibió el like" },
-        { name: "user_id", type: "uuid", key: "FK", desc: "Perfil que dio el like" },
-        { name: "created_at", type: "timestamp", key: "", desc: "Fecha en que se dio el like" }
-      ],
-      rels: [
-        { dir: "FK←", table: "POSTS", note: "Pertenece a una publicación" },
-        { dir: "FK←", table: "PROFILES", note: "Dado por un perfil" }
-      ]
-    },
-    {
-      name: "AI_INTERACTIONS", module: "AI",
-      desc: "Historial de conversaciones con el asistente de IA. Registra el tipo de interacción (consulta veterinaria, análisis de producción, etc.), el texto ingresado por el usuario y la respuesta generada por el modelo. Útil para auditoría y mejora continua.",
-      fields: [
-        { name: "interaction_id", type: "uuid", key: "PK", desc: "Identificador único de la interacción" },
-        { name: "user_id", type: "uuid", key: "FK", desc: "Perfil que realizó la consulta" },
-        { name: "interaction_type", type: "string", key: "", desc: "Categoría o tipo de consulta" },
-        { name: "user_input_text", type: "text", key: "", desc: "Texto enviado por el usuario" },
-        { name: "ai_response_text", type: "text", key: "", desc: "Respuesta generada por la IA" },
-        { name: "created_at", type: "timestamp", key: "", desc: "Fecha y hora de la interacción" }
-      ],
-      rels: [{ dir: "FK←", table: "PROFILES", note: "Realizada por un perfil" }]
-    },
-    {
-      name: "SUPPLIES", module: "SUPPLIES",
-      desc: "Catálogo maestro de insumos (medicamentos, alimentos, fertilizantes, etc.). Define el nombre, categoría y unidad de medida de cada insumo. No es inventario; para cantidades disponibles por propietario ver SUPPLY_INVENTORY.",
-      fields: [
-        { name: "supply_id", type: "uuid", key: "PK", desc: "Identificador único del insumo" },
-        { name: "supply_name", type: "string", key: "", desc: "Nombre del insumo" },
-        { name: "supply_category", type: "string", key: "", desc: "Categoría (medicamento, alimento, etc.)" },
-        { name: "unit_of_measure", type: "string", key: "", desc: "Unidad de medida (kg, L, unidades)" },
-        { name: "created_at", type: "timestamp", key: "", desc: "Fecha de creación" },
-        { name: "updated_at", type: "timestamp", key: "", desc: "Última actualización" },
-        { name: "deleted_at", type: "timestamp", key: "", desc: "Borrado lógico" }
-      ],
-      rels: [
-        { dir: "1:N→", table: "SUPPLY_INVENTORY", note: "Aparece en inventarios de propietarios" },
-        { dir: "1:N→", table: "SUPPLY_MOVEMENTS", note: "Tiene movimientos de entrada/salida" }
-      ]
-    },
-    {
-      name: "SUPPLY_INVENTORY", module: "SUPPLIES",
-      desc: "Inventario actual de insumos por propietario. Cada fila indica cuántas unidades disponibles tiene un propietario de un insumo específico. Se actualiza indirectamente mediante SUPPLY_MOVEMENTS.",
-      fields: [
-        { name: "supply_inventory_id", type: "uuid", key: "PK", desc: "Identificador del registro de inventario" },
-        { name: "owner_id", type: "uuid", key: "FK", desc: "Perfil propietario del stock" },
-        { name: "supply_id", type: "uuid", key: "FK", desc: "Insumo al que pertenece el stock" },
-        { name: "available_quantity", type: "numeric", key: "", desc: "Cantidad disponible actualmente" },
-        { name: "created_at", type: "timestamp", key: "", desc: "Fecha de creación" },
-        { name: "updated_at", type: "timestamp", key: "", desc: "Última actualización" },
-        { name: "deleted_at", type: "timestamp", key: "", desc: "Borrado lógico" }
-      ],
-      rels: [
-        { dir: "FK←", table: "PROFILES", note: "Pertenece a un propietario" },
-        { dir: "FK←", table: "SUPPLIES", note: "Referencia un insumo del catálogo" }
-      ]
-    },
-    {
-      name: "SUPPLY_MOVEMENTS", module: "SUPPLIES",
-      desc: "Bitácora de entradas y salidas de insumos. Permite reconstruir el historial completo de un inventario. El campo reference_record_id puede apuntar a un HEALTH_RECORD u otro documento que justifique el uso del insumo.",
-      fields: [
-        { name: "supply_movement_id", type: "uuid", key: "PK", desc: "Identificador del movimiento" },
-        { name: "owner_id", type: "uuid", key: "FK", desc: "Perfil que realizó el movimiento" },
-        { name: "supply_id", type: "uuid", key: "FK", desc: "Insumo involucrado" },
-        { name: "movement_type", type: "string", key: "", desc: "Tipo de movimiento (entrada, salida, ajuste)" },
-        { name: "quantity_changed", type: "numeric", key: "", desc: "Cantidad modificada (positivo o negativo)" },
-        { name: "reference_record_id", type: "uuid", key: "", desc: "ID del registro que origina el movimiento" },
-        { name: "movement_date", type: "date", key: "", desc: "Fecha del movimiento" },
-        { name: "created_at", type: "timestamp", key: "", desc: "Fecha de creación" },
-        { name: "updated_at", type: "timestamp", key: "", desc: "Última actualización" },
-        { name: "deleted_at", type: "timestamp", key: "", desc: "Borrado lógico" }
-      ],
-      rels: [
-        { dir: "FK←", table: "PROFILES", note: "Gestionado por un propietario" },
-        { dir: "FK←", table: "SUPPLIES", note: "Referencia un insumo" }
-      ]
-    },
-    {
-      name: "HEALTH_RECORDS", module: "HEALTH",
-      desc: "Historial clínico de cada animal. Registra tratamientos aplicados, diagnósticos, vacunaciones o cualquier intervención veterinaria. Incluye nombre del medicamento y descripción de dosis para trazabilidad farmacológica.",
-      fields: [
-        { name: "health_record_id", type: "uuid", key: "PK", desc: "Identificador del registro de salud" },
-        { name: "animal_id", type: "uuid", key: "FK", desc: "Animal al que corresponde el registro" },
-        { name: "health_record_type", type: "string", key: "", desc: "Tipo de registro (vacuna, tratamiento, diagnóstico)" },
-        { name: "health_description", type: "text", key: "", desc: "Descripción detallada del evento de salud" },
-        { name: "medication_name", type: "string", key: "", desc: "Nombre del medicamento aplicado" },
-        { name: "dosage_description", type: "string", key: "", desc: "Descripción de la dosis administrada" },
-        { name: "record_date", type: "date", key: "", desc: "Fecha del evento de salud" },
-        { name: "created_at", type: "timestamp", key: "", desc: "Fecha de creación" },
-        { name: "updated_at", type: "timestamp", key: "", desc: "Última actualización" },
-        { name: "deleted_at", type: "timestamp", key: "", desc: "Borrado lógico" }
-      ],
-      rels: [{ dir: "FK←", table: "ANIMALS", note: "Pertenece a un animal" }]
-    },
-    {
-      name: "HEALTH_EVENTS", module: "HEALTH",
-      desc: "Eventos sanitarios programados para un animal (próximas vacunas, revisiones, desparasitaciones). Funciona como agenda veterinaria con estado del evento (pendiente, completado, cancelado) y fecha programada.",
-      fields: [
-        { name: "health_event_id", type: "uuid", key: "PK", desc: "Identificador del evento" },
-        { name: "animal_id", type: "uuid", key: "FK", desc: "Animal para el que se programa el evento" },
-        { name: "event_title", type: "string", key: "", desc: "Título corto del evento" },
-        { name: "event_description", type: "text", key: "", desc: "Descripción detallada del evento" },
-        { name: "event_type", type: "string", key: "", desc: "Tipo de evento (vacunación, desparasitación, etc.)" },
-        { name: "scheduled_date", type: "date", key: "", desc: "Fecha programada para el evento" },
-        { name: "event_status", type: "string", key: "", desc: "Estado (pendiente, completado, cancelado)" },
-        { name: "created_at", type: "timestamp", key: "", desc: "Fecha de creación" },
-        { name: "updated_at", type: "timestamp", key: "", desc: "Última actualización" },
-        { name: "deleted_at", type: "timestamp", key: "", desc: "Borrado lógico" }
-      ],
-      rels: [{ dir: "FK←", table: "ANIMALS", note: "Programado para un animal" }]
-    },
-    {
-      name: "AUDIT_LOG", module: "AUDIT",
-      desc: "Registro inmutable de cambios en el sistema. Guarda automáticamente quién hizo qué, en qué tabla y cuándo. Los campos previous_data y new_data en formato JSONB permiten ver el estado antes y después de cada operación. No tiene updated_at ni deleted_at porque los logs son permanentes.",
-      fields: [
-        { name: "audit_log_id", type: "uuid", key: "PK", desc: "Identificador del registro de auditoría" },
-        { name: "affected_table_name", type: "string", key: "", desc: "Nombre de la tabla afectada" },
-        { name: "affected_record_id", type: "uuid", key: "", desc: "ID del registro modificado" },
-        { name: "action_type", type: "string", key: "", desc: "Tipo de acción (INSERT, UPDATE, DELETE)" },
-        { name: "previous_data", type: "jsonb", key: "", desc: "Estado anterior del registro (snapshot)" },
-        { name: "new_data", type: "jsonb", key: "", desc: "Estado nuevo del registro (snapshot)" },
-        { name: "performed_by_user_id", type: "uuid", key: "", desc: "Usuario que realizó la acción" },
-        { name: "created_at", type: "timestamp", key: "", desc: "Fecha y hora exacta de la acción" }
-      ],
-      rels: []
-    }
-  ];
+    <script>
+      // ========== DATOS DEL DICCIONARIO (los mismos que proporcionaste) ==========
+      const modules = {
+        USERS: { label: "Usuarios", icon: "👤", color: "purple" },
+        LIVESTOCK: { label: "Ganadería", icon: "🐄", color: "teal" },
+        SOCIAL: { label: "Social", icon: "📱", color: "blue" },
+        AI: { label: "IA", icon: "🤖", color: "coral" },
+        SUPPLIES: { label: "Insumos", icon: "📦", color: "amber" },
+        HEALTH: { label: "Sanidad", icon: "🏥", color: "green" },
+        AUDIT: { label: "Auditoría", icon: "🔐", color: "gray" }
+      };
 
-  const colorMap = {
-    purple: ["#EEEDFE", "#534AB7"], teal: ["#E1F5EE", "#0F6E56"],
-    blue: ["#E6F1FB", "#185FA5"], coral: ["#FAECE7", "#993C1D"],
-    amber: ["#FAEEDA", "#854F0B"], green: ["#EAF3DE", "#3B6D11"],
-    gray: ["#F1EFE8", "#5F5E5A"]
-  };
+      const tables = [
+        {
+          name: "PROFILES", module: "USERS",
+          desc: "Entidad central del sistema. Consolida autenticación y perfil operacional en una sola tabla. Almacena credenciales (email, teléfono, hash de contraseña), datos personales, ubicación y rol. Es dueña de animales, producciones, publicaciones e inventarios.",
+          fields: [
+            { n: "profile_id", t: "uuid", k: "PK", d: "Identificador único del perfil" },
+            { n: "user_id", t: "uuid", k: "FK", d: "Referencia al usuario de autenticación (si aplica proveedor externo)" },
+            { n: "full_name", t: "string", k: "", d: "Nombre completo del usuario" },
+            { n: "email", t: "string", k: "", d: "Correo electrónico del usuario" },
+            { n: "phone", t: "string", k: "", d: "Número de teléfono" },
+            { n: "password_hash", t: "string", k: "", d: "Hash de la contraseña (autenticación propia)" },
+            { n: "location_name", t: "string", k: "", d: "Nombre de la ubicación o finca" },
+            { n: "role_id", t: "uuid", k: "FK", d: "Rol asignado al usuario (referencia a ROLES)" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha de creación" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última actualización" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico (soft delete)" }
+          ],
+          rels: [
+            { dir: "FK←", table: "ROLES", note: "Tiene un rol asignado" },
+            { dir: "1:N→", table: "ANIMALS", note: "Posee animales" },
+            { dir: "1:N→", table: "PRODUCTION", note: "Genera registros de producción" },
+            { dir: "1:N→", table: "SALES", note: "Realiza ventas" },
+            { dir: "1:N→", table: "POSTS", note: "Crea publicaciones" },
+            { dir: "1:N→", table: "SUPPLY_INVENTORY", note: "Gestiona inventario de insumos" },
+            { dir: "1:N→", table: "TASKS", note: "Tiene tareas asignadas" },
+            { dir: "1:N→", table: "AI_INTERACTIONS", note: "Realiza consultas a la IA" }
+          ]
+        },
+        {
+          name: "ROLES", module: "USERS", desc: "Catálogo de roles del sistema (ganadero, veterinario, administrador, etc.). Cada perfil referencia un rol mediante role_id. Permite controlar permisos y vistas según el tipo de usuario.",
+          fields: [
+            { n: "role_id", t: "uuid", k: "PK", d: "Identificador único del rol" },
+            { n: "role_name", t: "string", k: "", d: "Nombre del rol (ganadero, veterinario, etc.)" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha de creación" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última actualización" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico" }
+          ],
+          rels: [
+            { dir: "1:N→", table: "PROFILES", note: "Un rol puede pertenecer a múltiples perfiles" }
+          ]
+        },
+        {
+          name: "TASKS", module: "USERS", desc: "Tareas y pendientes del propietario. Permite registrar actividades con título, descripción, estado, fecha límite y prioridad. Funciona como agenda de gestión operativa para el ganadero.",
+          fields: [
+            { n: "task_id", t: "uuid", k: "PK", d: "Identificador único de la tarea" },
+            { n: "owner_id", t: "uuid", k: "FK", d: "Perfil propietario de la tarea" },
+            { n: "task_title", t: "string", k: "", d: "Título corto de la tarea" },
+            { n: "task_description", t: "text", k: "", d: "Descripción detallada de la tarea" },
+            { n: "status", t: "string", k: "", d: "Estado de la tarea (pendiente, en progreso, completada)" },
+            { n: "due_date", t: "date", k: "", d: "Fecha límite de la tarea" },
+            { n: "priority", t: "integer", k: "", d: "Nivel de prioridad (ej. 1=alta, 3=baja)" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha de creación" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última actualización" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico" }
+          ],
+          rels: [
+            { dir: "FK←", table: "PROFILES", note: "Pertenece a un propietario" }
+          ]
+        },
+        {
+          name: "ANIMALS", module: "LIVESTOCK",
+          desc: "Registro maestro de animales del hato. Cada fila representa un animal con nombre, tipo, raza, especie, estado productivo y estado vital. Se relaciona con producciones de leche, historial clínico y eventos sanitarios.",
+          fields: [
+            { n: "animal_id", t: "uuid", k: "PK", d: "Identificador único del animal" },
+            { n: "owner_id", t: "uuid", k: "FK", d: "Perfil propietario del animal" },
+            { n: "animal_name", t: "string", k: "", d: "Nombre o alias del animal" },
+            { n: "animal_type", t: "string", k: "", d: "Tipo (bovino, caprino, etc.)" },
+            { n: "animal_breed", t: "string", k: "", d: "Raza del animal" },
+            { n: "animal_species", t: "string", k: "", d: "Especie biológica" },
+            { n: "production_status", t: "string", k: "", d: "Estado productivo (en ordeño, seca, etc.)" },
+            { n: "birth_date", t: "date", k: "", d: "Fecha de nacimiento" },
+            { n: "animal_status", t: "string", k: "", d: "Estado vital (activo, vendido, muerto)" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha de creación" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última actualización" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico" }
+          ],
+          rels: [
+            { dir: "FK←", table: "PROFILES", note: "Pertenece a un propietario" },
+            { dir: "1:N→", table: "PRODUCTION", note: "Tiene registros de producción" },
+            { dir: "1:N→", table: "HEALTH_RECORDS", note: "Tiene historial clínico" },
+            { dir: "1:N→", table: "HEALTH_EVENTS", note: "Tiene eventos sanitarios programados" }
+          ]
+        },
+        {
+          name: "PRODUCTION", module: "LIVESTOCK",
+          desc: "Registros de producción de leche por animal. Cada fila es una entrada de ordeño con volumen producido, turno (mañana/tarde) y notas. Genera movimientos de entrada en INVENTORY_MOVEMENTS.",
+          fields: [
+            { n: "production_id", t: "uuid", k: "PK", d: "Identificador del registro de producción" },
+            { n: "owner_id", t: "uuid", k: "FK", d: "Perfil que registra la producción" },
+            { n: "animal_id", t: "uuid", k: "FK", d: "Animal que produjo la leche" },
+            { n: "production_date", t: "date", k: "", d: "Fecha de la producción" },
+            { n: "milk_volume_liters", t: "numeric", k: "", d: "Volumen en litros producidos" },
+            { n: "production_notes", t: "text", k: "", d: "Notas adicionales del ordeño" },
+            { n: "shift", t: "string", k: "", d: "Turno del ordeño (mañana, tarde)" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha de creación" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última actualización" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico" }
+          ],
+          rels: [
+            { dir: "FK←", table: "PROFILES", note: "Registrado por un productor" },
+            { dir: "FK←", table: "ANIMALS", note: "Asociado a un animal" },
+            { dir: "1:N→", table: "INVENTORY_MOVEMENTS", note: "Genera entradas al inventario de leche" }
+          ]
+        },
+        {
+          name: "SALES", module: "LIVESTOCK",
+          desc: "Registro de ventas de leche. Almacena fecha, volumen total, monto y comprador. Cada venta genera movimientos de salida en INVENTORY_MOVEMENTS para mantener el balance.",
+          fields: [
+            { n: "sale_id", t: "uuid", k: "PK", d: "Identificador único de la venta" },
+            { n: "seller_id", t: "uuid", k: "FK", d: "Perfil del vendedor" },
+            { n: "sale_date", t: "date", k: "", d: "Fecha de la venta" },
+            { n: "total_milk_liters", t: "numeric", k: "", d: "Total de litros vendidos" },
+            { n: "total_sale_amount", t: "numeric", k: "", d: "Monto total de la venta" },
+            { n: "buyer_name", t: "string", k: "", d: "Nombre del comprador" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha de creación" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última actualización" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico" }
+          ],
+          rels: [
+            { dir: "FK←", table: "PROFILES", note: "Pertenece a un vendedor" },
+            { dir: "1:N→", table: "INVENTORY_MOVEMENTS", note: "Genera salidas del inventario de leche" }
+          ]
+        },
+        {
+          name: "INVENTORY_MOVEMENTS", module: "LIVESTOCK",
+          desc: "Bitácora de movimientos del inventario de leche. Cada fila es una entrada o salida de litros ligada a un evento origen: producción (entrada) o venta (salida). El campo reference_record_id apunta al UUID del registro fuente.",
+          fields: [
+            { n: "inventory_movement_id", t: "uuid", k: "PK", d: "Identificador del movimiento" },
+            { n: "owner_id", t: "uuid", k: "FK", d: "Perfil propietario del inventario" },
+            { n: "movement_type", t: "string", k: "", d: "Tipo de movimiento (entrada, salida)" },
+            { n: "reference_record_id", t: "uuid", k: "", d: "ID del registro origen (producción o venta)" },
+            { n: "milk_volume_liters", t: "numeric", k: "", d: "Volumen de litros involucrados" },
+            { n: "movement_date", t: "date", k: "", d: "Fecha del movimiento" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha de creación" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última actualización" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico" }
+          ],
+          rels: [
+            { dir: "FK←", table: "PRODUCTION", note: "Una producción puede originar movimientos de entrada" },
+            { dir: "FK←", table: "SALES", note: "Una venta puede originar movimientos de salida" }
+          ]
+        },
+        {
+          name: "POSTS", module: "SOCIAL",
+          desc: "Publicaciones del feed social. Cada post pertenece a un perfil y puede tener texto, medios adjuntos (POST_MEDIA), comentarios y likes. Soporta borrado lógico para preservar integridad referencial.",
+          fields: [
+            { n: "post_id", t: "uuid", k: "PK", d: "Identificador único de la publicación" },
+            { n: "owner_id", t: "uuid", k: "FK", d: "Perfil autor del post" },
+            { n: "content", t: "text", k: "", d: "Contenido textual de la publicación" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha de creación" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última edición" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico" }
+          ],
+          rels: [
+            { dir: "FK←", table: "PROFILES", note: "Creado por un perfil" },
+            { dir: "1:N→", table: "COMMENTS", note: "Tiene comentarios" },
+            { dir: "1:N→", table: "LIKES", note: "Tiene likes" },
+            { dir: "1:N→", table: "POST_MEDIA", note: "Contiene archivos multimedia" }
+          ]
+        },
+        {
+          name: "POST_MEDIA", module: "SOCIAL",
+          desc: "Archivos multimedia adjuntos a un post (imágenes, videos). Almacena la URL del recurso y su tipo. Los medios no se editan, solo se eliminan lógicamente.",
+          fields: [
+            { n: "media_id", t: "uuid", k: "PK", d: "Identificador del archivo multimedia" },
+            { n: "post_id", t: "uuid", k: "FK", d: "Post al que pertenece el archivo" },
+            { n: "media_url", t: "text", k: "", d: "URL del archivo en almacenamiento" },
+            { n: "media_type", t: "string", k: "", d: "Tipo de medio (image, video, etc.)" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha de subida" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última actualización" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico" }
+          ],
+          rels: [{ dir: "FK←", table: "POSTS", note: "Pertenece a una publicación" }]
+        },
+        {
+          name: "COMMENTS", module: "SOCIAL",
+          desc: "Comentarios en publicaciones. Cada comentario está asociado a un post y a un perfil autor. Soporta edición y borrado lógico. No modela respuestas anidadas en esta versión.",
+          fields: [
+            { n: "comment_id", t: "uuid", k: "PK", d: "Identificador único del comentario" },
+            { n: "post_id", t: "uuid", k: "FK", d: "Post al que pertenece el comentario" },
+            { n: "owner_id", t: "uuid", k: "FK", d: "Perfil autor del comentario" },
+            { n: "content", t: "text", k: "", d: "Contenido del comentario" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha de creación" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última edición" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico" }
+          ],
+          rels: [
+            { dir: "FK←", table: "POSTS", note: "Pertenece a una publicación" },
+            { dir: "FK←", table: "PROFILES", note: "Escrito por un perfil" }
+          ]
+        },
+        {
+          name: "LIKES", module: "SOCIAL",
+          desc: "Reacciones (likes) de perfiles a publicaciones. Asociación muchos a muchos entre PROFILES y POSTS. Ahora incluye borrado lógico; un unlike actualiza deleted_at en lugar de eliminar el registro.",
+          fields: [
+            { n: "like_id", t: "uuid", k: "PK", d: "Identificador del like" },
+            { n: "post_id", t: "uuid", k: "FK", d: "Post que recibió el like" },
+            { n: "owner_id", t: "uuid", k: "FK", d: "Perfil que dio el like" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha en que se dio el like" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última actualización" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico (unlike)" }
+          ],
+          rels: [
+            { dir: "FK←", table: "POSTS", note: "Pertenece a una publicación" },
+            { dir: "FK←", table: "PROFILES", note: "Dado por un perfil" }
+          ]
+        },
+        {
+          name: "AI_INTERACTIONS", module: "AI",
+          desc: "Historial de conversaciones con el asistente de IA. Registra el tipo de interacción, el texto del usuario y la respuesta generada. Útil para auditoría y mejora del modelo.",
+          fields: [
+            { n: "interaction_id", t: "uuid", k: "PK", d: "Identificador único de la interacción" },
+            { n: "owner_id", t: "uuid", k: "FK", d: "Perfil que realizó la consulta" },
+            { n: "interaction_type", t: "string", k: "", d: "Categoría o tipo de consulta (veterinaria, producción, etc.)" },
+            { n: "input_text", t: "text", k: "", d: "Texto enviado por el usuario" },
+            { n: "response_text", t: "text", k: "", d: "Respuesta generada por la IA" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha y hora de la interacción" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última actualización" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico" }
+          ],
+          rels: [{ dir: "FK←", table: "PROFILES", note: "Realizada por un perfil" }]
+        },
+        {
+          name: "SUPPLIES", module: "SUPPLIES",
+          desc: "Catálogo maestro de insumos (medicamentos, alimentos, fertilizantes, etc.). Define nombre, categoría y unidad de medida. No contiene cantidades; para el stock por propietario ver SUPPLY_INVENTORY.",
+          fields: [
+            { n: "supply_id", t: "uuid", k: "PK", d: "Identificador único del insumo" },
+            { n: "supply_name", t: "string", k: "", d: "Nombre del insumo" },
+            { n: "category", t: "string", k: "", d: "Categoría (medicamento, alimento, etc.)" },
+            { n: "unit_measure", t: "string", k: "", d: "Unidad de medida (kg, L, unidades)" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha de creación" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última actualización" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico" }
+          ],
+          rels: [
+            { dir: "1:N→", table: "SUPPLY_INVENTORY", note: "Aparece en inventarios de propietarios" },
+            { dir: "1:N→", table: "SUPPLY_MOVEMENTS", note: "Tiene movimientos de entrada/salida" }
+          ]
+        },
+        {
+          name: "SUPPLY_INVENTORY", module: "SUPPLIES",
+          desc: "Inventario actual de insumos por propietario. Cada fila indica la cantidad disponible de un insumo para un dueño específico. Se actualiza indirectamente a través de SUPPLY_MOVEMENTS.",
+          fields: [
+            { n: "supply_inventory_id", t: "uuid", k: "PK", d: "Identificador del registro de inventario" },
+            { n: "owner_id", t: "uuid", k: "FK", d: "Perfil propietario del stock" },
+            { n: "supply_id", t: "uuid", k: "FK", d: "Insumo al que pertenece el stock" },
+            { n: "available_quantity", t: "numeric", k: "", d: "Cantidad disponible actualmente" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha de creación" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última actualización" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico" }
+          ],
+          rels: [
+            { dir: "FK←", table: "PROFILES", note: "Pertenece a un propietario" },
+            { dir: "FK←", table: "SUPPLIES", note: "Referencia un insumo del catálogo" }
+          ]
+        },
+        {
+          name: "SUPPLY_MOVEMENTS", module: "SUPPLIES",
+          desc: "Bitácora de entradas y salidas de insumos. Permite reconstruir el historial completo del inventario. El campo reference_record_id puede apuntar a un HEALTH_RECORD u otro documento que justifique el uso.",
+          fields: [
+            { n: "supply_movement_id", t: "uuid", k: "PK", d: "Identificador del movimiento" },
+            { n: "owner_id", t: "uuid", k: "FK", d: "Perfil que realizó el movimiento" },
+            { n: "supply_id", t: "uuid", k: "FK", d: "Insumo involucrado" },
+            { n: "movement_type", t: "string", k: "", d: "Tipo de movimiento (entrada, salida, ajuste)" },
+            { n: "quantity_changed", t: "numeric", k: "", d: "Cantidad modificada (positivo=entrada, negativo=salida)" },
+            { n: "reference_record_id", t: "uuid", k: "", d: "ID del registro que origina el movimiento" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha de creación" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última actualización" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico" }
+          ],
+          rels: [
+            { dir: "FK←", table: "PROFILES", note: "Gestionado por un propietario" },
+            { dir: "FK←", table: "SUPPLIES", note: "Referencia un insumo" }
+          ]
+        },
+        {
+          name: "HEALTH_RECORDS", module: "HEALTH",
+          desc: "Historial clínico de cada animal. Registra tratamientos, diagnósticos y vacunaciones. Incluye nombre del medicamento y descripción de dosis para trazabilidad farmacológica.",
+          fields: [
+            { n: "health_record_id", t: "uuid", k: "PK", d: "Identificador del registro de salud" },
+            { n: "animal_id", t: "uuid", k: "FK", d: "Animal al que corresponde el registro" },
+            { n: "record_type", t: "string", k: "", d: "Tipo de registro (vacuna, tratamiento, diagnóstico)" },
+            { n: "description", t: "text", k: "", d: "Descripción detallada del evento de salud" },
+            { n: "status", t: "string", k: "", d: "Estado del registro (activo, cerrado, etc.)" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha de creación" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última actualización" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico" }
+          ],
+          rels: [{ dir: "FK←", table: "ANIMALS", note: "Pertenece a un animal" }]
+        },
+        {
+          name: "HEALTH_EVENTS", module: "HEALTH",
+          desc: "Eventos sanitarios programados para un animal (vacunas, revisiones, desparasitaciones). Funciona como agenda veterinaria con estado del evento y fecha programada.",
+          fields: [
+            { n: "health_event_id", t: "uuid", k: "PK", d: "Identificador del evento" },
+            { n: "animal_id", t: "uuid", k: "FK", d: "Animal para el que se programa el evento" },
+            { n: "event_type", t: "string", k: "", d: "Tipo de evento (vacunación, desparasitación, revisión, etc.)" },
+            { n: "scheduled_date", t: "date", k: "", d: "Fecha programada para el evento" },
+            { n: "status", t: "string", k: "", d: "Estado (pendiente, completado, cancelado)" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha de creación" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última actualización" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico" }
+          ],
+          rels: [{ dir: "FK←", table: "ANIMALS", note: "Programado para un animal" }]
+        },
+        {
+          name: "AUDIT_LOG", module: "AUDIT",
+          desc: "Registro de cambios en el sistema. Guarda quién hizo qué, en qué tabla y cuándo. Los campos previous_data y new_data en JSONB permiten ver el estado antes y después de cada operación. Ahora incluye owner_id para identificar al usuario responsable.",
+          fields: [
+            { n: "audit_log_id", t: "uuid", k: "PK", d: "Identificador del registro de auditoría" },
+            { n: "affected_table_name", t: "string", k: "", d: "Nombre de la tabla afectada" },
+            { n: "affected_record_id", t: "uuid", k: "", d: "ID del registro modificado" },
+            { n: "action_type", t: "string", k: "", d: "Tipo de acción (INSERT, UPDATE, DELETE)" },
+            { n: "previous_data", t: "jsonb", k: "", d: "Estado anterior del registro (snapshot)" },
+            { n: "new_data", t: "jsonb", k: "", d: "Estado nuevo del registro (snapshot)" },
+            { n: "owner_id", t: "uuid", k: "", d: "Usuario que realizó la acción" },
+            { n: "created_at", t: "timestamp", k: "", d: "Fecha y hora exacta de la acción" },
+            { n: "updated_at", t: "timestamp", k: "", d: "Última actualización del registro" },
+            { n: "deleted_at", t: "timestamp", k: "", d: "Borrado lógico" }
+          ],
+          rels: []
+        }
+      ];
 
-  const allModules = Object.keys(modules);
-  let activeFilter = "ALL";
+      const colorMap = {
+        purple: ["#EEEDFE", "#534AB7"], teal: ["#E1F5EE", "#0F6E56"],
+        blue: ["#E6F1FB", "#185FA5"], coral: ["#FAECE7", "#993C1D"],
+        amber: ["#FAEEDA", "#854F0B"], green: ["#EAF3DE", "#3B6D11"],
+        gray: ["#F1EFE8", "#5F5E5A"]
+      };
 
-  const filters = document.getElementById("filters");
-  const grid = document.getElementById("grid");
+      const allModules = Object.keys(modules);
+      let activeFilter = "ALL";
 
-  function renderFilters() {
-    const allBtn = document.createElement("button");
-    allBtn.className = "chip" + (activeFilter === "ALL" ? " active" : "");
-    allBtn.textContent = "Todas";
-    allBtn.onclick = () => { activeFilter = "ALL"; renderAll(); };
-    filters.appendChild(allBtn);
-    allModules.forEach(m => {
-      const btn = document.createElement("button");
-      btn.className = "chip" + (activeFilter === m ? " active" : "");
-      btn.textContent = modules[m].icon + " " + modules[m].label;
-      btn.onclick = () => { activeFilter = m; renderAll(); };
-      filters.appendChild(btn);
-    });
-  }
+      const filters = document.getElementById("filters");
+      const grid = document.getElementById("grid");
 
-  function renderAll() {
-    filters.innerHTML = "";
-    grid.innerHTML = "";
-    renderFilters();
-    tables.forEach(t => {
-      if (activeFilter !== "ALL" && t.module !== activeFilter) return;
-      const mod = modules[t.module];
-      const [bg, fg] = colorMap[mod.color];
-      const card = document.createElement("div");
-      card.className = "tcard";
-      card.innerHTML = `
-        <div class="tcard-head">
-          <div class="tcard-icon" style="background:${bg};color:${fg};">${mod.icon}</div>
-          <div>
-            <div class="tcard-name">${t.name}</div>
-            <div class="tcard-module">${mod.label}</div>
-          </div>
+      function renderFilters() {
+        const allBtn = document.createElement("button");
+        allBtn.className = "chip" + (activeFilter === "ALL" ? " active" : "");
+        allBtn.textContent = "Todas";
+        allBtn.onclick = () => { activeFilter = "ALL"; renderAll(); };
+        filters.appendChild(allBtn);
+        allModules.forEach(m => {
+          const btn = document.createElement("button");
+          btn.className = "chip" + (activeFilter === m ? " active" : "");
+          btn.textContent = modules[m].icon + " " + modules[m].label;
+          btn.onclick = () => { activeFilter = m; renderAll(); };
+          filters.appendChild(btn);
+        });
+      }
+
+      function renderAll() {
+        filters.innerHTML = "";
+        grid.innerHTML = "";
+        renderFilters();
+        tables.forEach(t => {
+          if (activeFilter !== "ALL" && t.module !== activeFilter) return;
+          const mod = modules[t.module];
+          const [bg, fg] = colorMap[mod.color];
+          const card = document.createElement("div");
+          card.className = "tcard";
+          card.innerHTML = `
+      <div class="tcard-head">
+        <div class="tcard-icon" style="background:${bg};color:${fg};">${mod.icon}</div>
+        <div>
+          <div class="tcard-name">${t.name}</div>
+          <div class="tcard-module">${mod.label}</div>
         </div>
-        <div class="tcard-body">
-          <p class="tcard-desc">${t.desc}</p>
-          <div class="section-label">Campos</div>
-          <table class="fields-table">
-            <thead><tr><th>Campo</th><th>Tipo</th><th>Clave</th><th>Descripción</th></tr></thead>
-            <tbody>${t.fields.map(f => `
-              <tr>
-                <td style="font-family:var(--font-mono);">${f.name}</td>
-                <td><span class="badge b-type">${f.type}</span></td>
-                <td>${f.key ? `<span class="badge ${f.key === 'PK' ? 'b-pk' : 'b-fk'}">${f.key}</span>` : ""}</td>
-                <td>${f.desc}</td>
-              </tr>
-            `).join("")}</tbody>
-          </table>
-          ${t.rels.length ? `<div class="section-label">Relaciones</div>
-          <ul class="rels-list">${t.rels.map(r => `<li><span class="rel-arrow">${r.dir}</span><strong>${r.table}</strong><span style="color:var(--text-tertiary);"> — ${r.note}</span></li>`).join("")}</ul>` : ""}
-        </div>
-      `;
-      card.querySelector(".tcard-head").onclick = () => card.classList.toggle("open");
-      grid.appendChild(card);
-    });
-  }
+      </div>
+      <div class="tcard-body">
+        <p class="tcard-desc">${t.desc}</p>
+        <div class="section-label">Campos</div>
+        <table class="fields-table">
+          <thead><tr><th>Campo</th><th>Tipo</th><th>Clave</th><th>Descripción</th></tr></thead>
+          <tbody>${t.fields.map(f => `
+            <tr>
+              <td style="font-family:var(--font-mono);">${f.n}</td>
+              <td><span class="badge b-type">${f.t}</span></td>
+              <td>${f.k ? `<span class="badge ${f.k === 'PK' ? 'b-pk' : 'b-fk'}">${f.k}</span>` : ""}</td>
+              <td>${f.d}</td>
+            </tr>
+          `).join("")}</tbody>
+        </table>
+        ${t.rels.length ? `<div class="section-label">Relaciones</div>
+        <ul class="rels-list">${t.rels.map(r => `
+          <li>
+            <span class="rel-arrow">${r.dir}</span>
+            <strong>${r.table}</strong>
+            <span style="color:var(--text-tertiary);"> — ${r.note}</span>
+          </li>`).join("")}</ul>` : ""}
+      </div>
+    `;
+          card.querySelector(".tcard-head").onclick = () => card.classList.toggle("open");
+          grid.appendChild(card);
+        });
+      }
 
-  // ========== LÓGICA DE PESTAÑAS ==========
-  function initTabs() {
-    const btns = document.querySelectorAll('.tab-btn');
-    const contents = document.querySelectorAll('.tab-content');
-    btns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const tabId = btn.getAttribute('data-tab');
-        // Desactivar todos
-        btns.forEach(b => b.classList.remove('active'));
-        contents.forEach(c => c.classList.remove('active'));
-        // Activar el seleccionado
-        btn.classList.add('active');
-        document.getElementById(`tab-${tabId}`).classList.add('active');
-      });
-    });
-  }
+      // ========== LÓGICA DE PESTAÑAS ==========
+      function initTabs() {
+        const btns = document.querySelectorAll('.tab-btn');
+        const contents = document.querySelectorAll('.tab-content');
+        btns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tabId = btn.getAttribute('data-tab');
+            // Desactivar todos
+            btns.forEach(b => b.classList.remove('active'));
+            contents.forEach(c => c.classList.remove('active'));
+            // Activar el seleccionado
+            btn.classList.add('active');
+            document.getElementById(`tab-${tabId}`).classList.add('active');
+          });
+        });
+      }
 
-  // Inicializar todo
-  renderAll();
-  initTabs();
-</script>
+      // Inicializar todo
+      renderAll();
+      initTabs();
+    </script>
 </body>
+
 </html>
